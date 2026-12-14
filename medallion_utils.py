@@ -18,11 +18,11 @@ from azure.mgmt.resource.resources import ResourceManagementClient
 
 RESOURCE_GROUP = "The_Birds_Nest"
 LOCATION = "westus" 
-VM_NAME = "airflow-vm" 
+VM_NAME = "pipeline-vm" 
 VM_SIZE = "Standard_B2as_v2"
 
 
-REPO_URL = "https://github.com/AlexanderSheldon/bird_dags.git"
+REPO_URL = "https://github.com/jefferson-lund/the_birds_nest.git"
 REPO_SUBDISR = "pipeline"               # folder inside the repo that has bronze.py etc.
 
 logging.getLogger("azure").setLevel(logging.WARNING)   # hide the Azure SDK's HTTP chatter in task logs
