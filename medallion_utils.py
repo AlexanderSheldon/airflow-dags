@@ -9,6 +9,7 @@ and runs one layer script (bronze.py, silver.py or gold.py).
 
 import logging
 import secrets
+import shlex
 
 from airflow.sdk import Variable
 from azure.identity import DefaultAzureCredential
@@ -107,7 +108,7 @@ def create_vm():
 
 def run_layer(layer):
     """Clone the pipeline repo on the VM and run <layer>.py.
-    The storage secrets come from Airflow Variables and are passed to the
+    The credentials come from Airflow Variables and are passed to the
     script as environment variables, so nothing secret is ever on GitHub."""
     azure, _ = get_azure()
     storage_account = Variable.get("STORAGE_ACCOUNT")
@@ -126,8 +127,13 @@ def run_layer(layer):
         f"cd {REPO_SUBDIR}",
         f"export STORAGE_ACCOUNT='{storage_account}'",
         f"export STORAGE_KEY='{storage_key}'",
-        f"/tmp/pipeline-venv/bin/python {layer}.py && echo PIPELINE_OK",  # marker so Airflow knows it worked
     ]
+    if layer == "bronze":
+        ebird_api_key = Variable.get("EBIRD_API_KEY")
+        if not ebird_api_key:
+            raise ValueError("Airflow Variable EBIRD_API_KEY must not be empty")
+        script.append(f"export EBIRD_API_KEY={shlex.quote(ebird_api_key)}")
+    script.append(f"/tmp/pipeline-venv/bin/python {layer}.py && echo PIPELINE_OK")
 
     print(f"Running {layer}.py on the VM...")
     result = azure.virtual_machines.begin_run_command(RESOURCE_GROUP, VM_NAME, {
