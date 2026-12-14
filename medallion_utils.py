@@ -23,7 +23,7 @@ VM_SIZE = "Standard_B2as_v2"
 
 
 REPO_URL = "https://github.com/jefferson-lund/the_birds_nest.git"
-REPO_SUBDISR = "pipeline"               # folder inside the repo that has bronze.py etc.
+REPO_SUBDIR = "pipeline"                # folder inside the repo that has bronze.py etc.
 
 logging.getLogger("azure").setLevel(logging.WARNING)   # hide the Azure SDK's HTTP chatter in task logs
 
