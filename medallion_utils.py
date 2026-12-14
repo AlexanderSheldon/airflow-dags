@@ -17,7 +17,7 @@ from azure.mgmt.network import NetworkManagementClient
 from azure.mgmt.resource.resources import ResourceManagementClient
 
 RESOURCE_GROUP = "The_Birds_Nest"
-LOCATION = "westus" 
+LOCATION = "northcentralus" 
 VM_NAME = "pipeline-vm" 
 VM_SIZE = "Standard_B2as_v2"
 
