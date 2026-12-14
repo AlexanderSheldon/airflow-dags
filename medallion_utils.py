@@ -117,15 +117,16 @@ def run_layer(layer):
         "set -e",                                                   # stop on first error
         "export DEBIAN_FRONTEND=noninteractive",
         "apt-get update -qq",
-        "apt-get install -y -qq git python3 python3-pip > /dev/null",
+        "apt-get install -y -qq git python3 python3-venv > /dev/null",
         "rm -rf /tmp/repo",                                         # a retry reuses the VM, so clear the old clone
         f"git clone --depth 1 {REPO_URL} /tmp/repo",
         "cd /tmp/repo",
-        "pip3 install -q --break-system-packages -r requirements.txt",
+        "python3 -m venv /tmp/pipeline-venv",
+        "/tmp/pipeline-venv/bin/pip install -q -r requirements.txt",
         f"cd {REPO_SUBDIR}",
         f"export STORAGE_ACCOUNT='{storage_account}'",
         f"export STORAGE_KEY='{storage_key}'",
-        f"python3 {layer}.py && echo PIPELINE_OK",                 # marker so Airflow knows it worked
+        f"/tmp/pipeline-venv/bin/python {layer}.py && echo PIPELINE_OK",  # marker so Airflow knows it worked
     ]
 
     print(f"Running {layer}.py on the VM...")
